@@ -1,20 +1,29 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { useColorScheme } from 'react-native';
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-}
+import { AppNavigator } from './src/navigation/AppNavigator';
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 2,
+    },
   },
 });
+
+export default function App() {
+  const colorScheme = useColorScheme();
+  const statusBarStyle = useMemo(
+    () => (colorScheme === 'dark' ? 'light' : 'dark'),
+    [colorScheme],
+  );
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <StatusBar style={statusBarStyle} />
+      <AppNavigator />
+    </QueryClientProvider>
+  );
+}
